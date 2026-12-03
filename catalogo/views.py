@@ -1,4 +1,4 @@
-import json, io, random, os, base64
+import json, io, random, base64
 
 from .forms import RegistroClienteForm, CategoriaForm, ProductoForm, VarianteProductoForm, ImagenVarianteForm
 from .models import Producto, Categoria, Cotizacion, DetalleCotizacion, ReservarStock, VarianteProducto, ImagenVariante
@@ -14,7 +14,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, F
-from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
+from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.template.loader import get_template, render_to_string
 from django.urls import reverse_lazy
