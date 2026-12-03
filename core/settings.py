@@ -26,6 +26,7 @@ ALLOWED_HOSTS = [
     'hunarpack.cl',
     'www.hunarpack.cl',
     'hunarpack-b2b.onrender.com',
+    '127.0.0.1',
 ]
 
 # Dominios de confianza para CSRF (los formularios)

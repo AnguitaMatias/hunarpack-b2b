@@ -1,6 +1,4 @@
-import json
-import io
-import random
+import json, io, random, os, base64
 
 from .forms import RegistroClienteForm, CategoriaForm, ProductoForm, VarianteProductoForm, ImagenVarianteForm
 from .models import Producto, Categoria, Cotizacion, DetalleCotizacion, ReservarStock, VarianteProducto, ImagenVariante
@@ -11,6 +9,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.contrib.auth import logout, login as auth_login
 from django.contrib.auth.views import PasswordChangeView
+from django.contrib.staticfiles import finders
 from django.core.mail import EmailMultiAlternatives
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -416,25 +415,29 @@ def procesar_cotizacion(request):
 @staff_login
 def generar_pdf_cotizacion(request, cotizacion_id):
     cotizacion = get_object_or_404(Cotizacion, id=cotizacion_id)
+    
+    # --- 1. Buscar el logo y convertirlo a Base64 ---
+    logo_path = finders.find('catalogo/img/logo.png')
+    logo_base64 = ""
+    if logo_path:
+        with open(logo_path, "rb") as image_file:
+            logo_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+
+    # --- 2. Renderizar la plantilla pasando el logo ---
     template = get_template('catalogo/pdf/pdf_cotizacion.html')
-    html = template.render({'cotizacion': cotizacion})
+    html = template.render({
+        'cotizacion': cotizacion,
+        'logo_base64': logo_base64
+    })
 
-    # 1. Función para que xhtml2pdf encuentre el logo
-    def link_callback(uri, rel):
-        from django.contrib.staticfiles import finders
-        from django.conf import settings
-        if settings.STATIC_URL in uri:
-            relative_path = uri.split(settings.STATIC_URL)[-1]
-            absolute_path = finders.find(relative_path)
-            if absolute_path:
-                return absolute_path
-        return uri
-
+    # --- 3. Generar el PDF ---
     response = HttpResponse(content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="Cotizacion_{cotizacion.id}.pdf'
+    response['Content-Disposition'] = f'attachment; filename="Cotizacion_{cotizacion.id}.pdf"'
 
-    # 2. Se pasaa al creador del PDF
-    pisa_status = pisa.CreatePDF(html, dest=response, link_callback=link_callback)
+    pisa_status = pisa.CreatePDF(
+        html, 
+        dest=response,
+    )
 
     if pisa_status.err:
         return HttpResponse('Error al generar el PDF', status=500)
@@ -593,29 +596,24 @@ def fijar_precios_cotizacion(request, cotizacion_id):
         cotizacion.save()
 
         # ==========================================
-        # GENERACIÓN DEL PDF
+        # GENERACIÓN DEL PDF (CON LOGO EN BASE64)
         # ==========================================
-        template = get_template('catalogo/pdf/pdf_cotizacion.html')
-        html = template.render({'cotizacion': cotizacion})
+        # 1. Buscar el logo en el sistema y convertirlo a Base64
+        logo_path = finders.find('catalogo/img/logo.png')
+        logo_base64 = ""
+        if logo_path:
+            with open(logo_path, "rb") as image_file:
+                logo_base64 = base64.b64encode(image_file.read()).decode('utf-8')
 
-         # Función auxiliar para que xhtml2pdf encuentre las imágenes estáticas
-        def link_callback(uri, rel):
-            from django.contrib.staticfiles import finders
-            from django.conf import settings
-            
-            # Si la ruta pertenece a los archivos estáticos
-            if settings.STATIC_URL in uri:
-                # Extrae solo la ruta interna (ej: catalogo/img/logo.png)
-                relative_path = uri.split(settings.STATIC_URL)[-1]
-                # Busca la ruta absoluta real en el disco duro
-                absolute_path = finders.find(relative_path)
-                if absolute_path:
-                    return absolute_path
-            
-            return uri
+        # 2. Renderizar el HTML pasando el logo
+        template = get_template('catalogo/pdf/pdf_cotizacion.html')
+        html = template.render({
+            'cotizacion': cotizacion,
+            'logo_base64': logo_base64
+        })
         
         pdf_buffer = io.BytesIO()
-        pisa_status = pisa.CreatePDF(html, dest=pdf_buffer, link_callback=link_callback)
+        pisa_status = pisa.CreatePDF(html, dest=pdf_buffer,)
 
         if not pisa_status.err:
             pdf_buffer.seek(0)
