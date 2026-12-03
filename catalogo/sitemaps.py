@@ -6,7 +6,7 @@ class CategoriaSitemap(Sitemap):
     changefreq = "weekly"
     priority = 0.8
     def items(self):
-        return Categoria.objects.all()
+        return Categoria.objects.all().order_by('id')
     def location(self, obj):
         return reverse('lista_productos', args=[obj.id])
 
@@ -14,7 +14,7 @@ class ProductoSitemap(Sitemap):
     changefreq = "daily"
     priority = 0.9
     def items(self):
-        return Producto.objects.filter(activo=True)
+        return Producto.objects.filter(activo=True).order_by('id')
     def location(self, obj):
         return reverse('detalle_producto', args=[obj.id])
 

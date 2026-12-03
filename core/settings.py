@@ -26,6 +26,7 @@ ALLOWED_HOSTS = [
     'hunarpack.cl',
     'www.hunarpack.cl',
     'hunarpack-b2b.onrender.com',
+    '127.0.0.1',
 ]
 
 # Dominios de confianza para CSRF (los formularios)
@@ -44,6 +45,8 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'django.contrib.sites',
+    'django.contrib.sitemaps',
     'cloudinary',
     'django.contrib.staticfiles',
     'cloudinary_storage',
@@ -88,6 +91,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'core.wsgi.application'
+
+SITE_ID = 1
 
 # =====================================================================================
 # 5. BASE DE DATOS

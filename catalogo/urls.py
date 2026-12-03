@@ -1,15 +1,6 @@
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
-from django.contrib.sitemaps.views import sitemap
-from django.views.generic import TemplateView
 from . import views
-from .sitemap import CategoriaSitemap, ProductoSitemap, StaticViewSitemap
-
-sitemaps = {
-    'categorias': CategoriaSitemap,
-    'productos': ProductoSitemap,
-    'static': StaticViewSitemap,
-}
 
 urlpatterns = [
     # --- RUTAS GENERALES ---
@@ -85,8 +76,4 @@ urlpatterns = [
 
     # --- KEEP ALIVE ---
     path('health/', views.health_check, name='health_check'),
-
-    # --- SITEMAP ---
-    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
-    path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
 ]
