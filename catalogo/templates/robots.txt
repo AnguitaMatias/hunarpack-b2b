@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /panel/
+Disallow: /carrito/
+Disallow: /checkout/
+Disallow: /api/
+Allow: /
+
+Sitemap: https://hunarpack.cl/sitemap.xml
